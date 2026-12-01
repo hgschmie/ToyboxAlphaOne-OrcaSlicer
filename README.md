@@ -1,114 +1,172 @@
 # Toybox Alpha One profile for OrcaSlicer
 
-Presets for a Toybox Alpha One on **stock firmware**, with G-code sent through the Toybox site (Creator Space > Import).
+OrcaSlicer presets for a Toybox Alpha One 3D printer on **stock firmware**. The printer stays unmodified: G-code is sliced in OrcaSlicer and sent through the Toybox site (Creator Space > Import).
 
-## Status
+The presets were built from the published Toybox firmware data and then corrected print by print. How each value was arrived at is in [INVESTIGATION.md](INVESTIGATION.md).
 
-- The presets are checked against OrcaSlicer's source (key names, enum values, import rules); all tests pass against a 2.6.0-dev checkout.
-- OrcaSlicer 2.5.2 loads them from the command line and slices `test-cube-20mm.stl` without warnings; `check_gcode.py` reports the result (`sliced/test-cube-20mm.gcode`, 67 layers, 17m 30s, 4.5 g) as clean.
-- `sliced/limit-test-80x80.gcode` was imported through the Toybox site and printed on 2026-11-26: both rulers came out complete with even tick spacing, so the printer reaches X = 80 and Y = 80.
-- `sliced/test-cube-20mm.gcode` was printed on 2026-11-26 and measures 19.9 x 19.9 x 19.93 mm (nominal 20 x 20 x 20.1), so no scaling or flow correction is needed.
-- The zip imports through the GUI (File > Import > Import Configs) without problems.
-- `sliced/limit-test-86x100.gcode` was printed on 2026-11-26: both rulers stop at 80 mm and the ticks beyond pile up there, so X and Y end at 80. The printer homes and parks at the back right (X max, Y max), so 80 is the endstop end of both axes and cannot be exceeded.
-- X = 0 sits about 11 mm inside the left edge of the mat. Negative X or Y is not worth probing: the mechanics do not let the head travel further left or back, so 80 x 80 is the final bed size.
-- `test-first-layer-80x80.stl` (sliced in the GUI, skirt off) was printed on 2026-11-27: the single layer is uniform across the whole bed and adheres well, so the bed is flat enough over the full 80 x 80 mm.
-- Stringing on `test-towers.stl`: heavy in two GUI slices (2 mm and 4.5 mm retraction), which were most likely made with the filament preset "Generic PLA @System" (220 C) instead of "Toybox PLA". The CLI-sliced temperature tower (`sliced/test-towers-temp.gcode`, 4.5 mm, 210 / 200 / 190 / 180 C in 5 mm bands) printed almost clean, best at 200 and 190 C, so the profile now uses 200 C. **When slicing in the GUI, select "Toybox PLA" as the filament.**
-- A Benchy sliced in the GUI with the current presets ("Toybox PLA", 200 C, 4.5 mm retraction, dummy 1 C bed, `M140 S0` in the start G-code) was printed on 2026-11-27: no plate error in the GUI, no stringing, solid layers. The firmware accepts `M140 S0` without trouble.
+## What we found out about the printer
+
+- **Build volume: 80 x 80 x 90 mm.** The origin is at the front left. The printer homes and parks at the back right, which is X = 80, Y = 80; the firmware clamps anything beyond that. The mechanics do not allow travel past the origin either, so 80 x 80 mm is final.
+- **Full-depth prints are the one weak spot.** Parts smaller than 80 x 80 mm print fine. A first layer that uses the full 80 mm in Y tends to come out with the back wall 1 to 2 mm out of line; 80 x 79 mm is the largest area that prints reliably. See [Known limit](#known-limit-full-depth-prints).
+- **No heated bed, no bed levelling, no pressure advance.** The bed is flat enough: a single layer over the whole bed came out uniform.
+- **The firmware is a Repetier/Marlin mix** and misreads several common commands (list below). `M205` dumps the EEPROM instead of setting jerk.
+- **PLA prints best at 200 C** with 4.5 mm retraction at 40 mm/s. The 2 mm retraction from the published stock settings strings heavily.
+- **Flow ratio 0.82.** At 1.0 the nozzle ploughs through the surface it just printed.
+- **Maximum volumetric flow is about 10 mm^3/s**; the filament preset caps it at 8.
+- **Dimensions are accurate without scaling**: a 20 mm cube measured 19.9 x 19.9 x 19.93 mm.
+- **The end of a job matters for the next one.** `M84` as the last command makes the next imported job hang at "heating". `M84` directly before the final `G28 X Y` is fine and frees the bed at once; without it the Z motor holds the bed for another 60 seconds.
+
+## Using the profile
+
+1. In OrcaSlicer: File > Import > Import Configs, and pick `profile/Toybox-OrcaSlicer-profile.zip`. This adds three presets:
+   - printer "Toybox 0.4 nozzle"
+   - filament "Toybox PLA"
+   - process "0.30mm Stock @Toybox"
+2. Select all three. **The filament must be "Toybox PLA"**: OrcaSlicer's "Generic PLA" runs at 220 C and strings badly.
+3. Slice, export the G-code and import it on the Toybox site under Creator Space > Import.
+
+Importing the zip again overwrites changes made to these three presets in the GUI.
+
+Things to know when slicing:
+
+- A skirt is on by default (2 loops, 4 mm away). For a part that fills the bed, set skirt loops to 0 or the skirt lands outside the bed.
+- Keep parts to 79 mm in Y where possible.
+- Do not switch z-hop to "Spiral Lift" or "Auto Lift", and leave arc fitting off: both emit `G2`/`G3` arcs.
+- Do not set accelerations or jerk in the process preset: they emit `M204`/`M205`.
+- OrcaSlicer calibrations: temperature, max flowrate, flow ratio and retraction are safe to run. Pressure advance does nothing on this firmware. Do not run Cornering (uses `M205`) or Input Shaping (uses `M593`).
+
+The presets were made for OrcaSlicer 2.5.2.
+
+## Settings
+
+| Setting | Value |
+|---|---|
+| Build volume | 80 x 80 x 90 mm, origin front left |
+| Nozzle / filament | 0.4 mm / 1.75 mm PLA |
+| Hotend | 200 C |
+| Bed | not heated; the filament preset carries a dummy 1 C (see below) |
+| Flow ratio | 0.82 |
+| Max volumetric speed | 8 mm^3/s |
+| Layer height | 0.3 mm (printer range 0.05 to 0.3 mm) |
+| Line width | 0.45 mm, outer wall 0.42 mm, first layer 0.6 mm |
+| Walls / top / bottom layers | 3 / 3 / 3 |
+| Infill | 17% honeycomb |
+| Speeds | 60 infill, 40 inner wall, 24 outer wall, 25 solid infill, 60 travel (mm/s) |
+| First layer | 30 mm/s, infill 45 mm/s |
+| Retraction | 4.5 mm at 40 mm/s, no wipe |
+| Z-hop | 0.4 mm, normal lift, on every retracted travel |
+| Cooling | fan 100% from the first layer |
+| G-code flavour | Marlin (legacy), absolute E |
+
+## Firmware rules
+
+The profile never emits the following, and `check_gcode.py` rejects files that contain them:
+
+- `M201`, `M203`, `M204`, `M205` (limits, acceleration, jerk)
+- `M73` (progress)
+- `M83` (relative extrusion)
+- `G2`, `G3` (arcs)
+- `G29` (bed levelling; present in the firmware but reported as not working)
+- `M900` (linear advance)
+- Bed heating, other than a single `M140 S0` at the start
+
+About the `M140 S0`: the OrcaSlicer GUI refuses a filament whose bed temperature is 0, so the filament preset says 1 C. The start G-code sets `M140 S0` itself, which stops OrcaSlicer from adding its own `M190 S1`. The firmware accepts `M140 S0` without trouble.
+
+## Start and end G-code
+
+Start:
+
+```
+M140 S0
+M104 S[nozzle_temperature_initial_layer]
+G90
+M82
+M107
+G28
+G1 Z5 F600
+M109 S[nozzle_temperature_initial_layer]
+G92 E0
+G1 X5 Y3 F3000
+G1 Z0.3 F600
+G1 E4.5 F2400
+G1 X75 Y3 E9.5 F900
+G1 X75 Y2 E9.6 F900
+G1 X5 Y2 E14.5 F900
+G92 E0
+```
+
+The previous job ends with the filament retracted by 4.5 mm and the nozzle oozes while heating. The start therefore feeds 4.5 mm first and then draws a purge line along the front edge and back (10 mm of filament). A shorter purge left the first skirt loop half empty.
+
+End:
+
+```
+M107
+G92 E0
+G1 E-4.5 F2400
+G1 Z{min(max_layer_z + 5, printable_height)} F600
+M104 S0
+M84
+G28 X Y
+```
+
+`G28 X Y` is the last command, as in jobs sliced by the Toybox site. `M84` must stay directly before it.
+
+## Known limit: full-depth prints
+
+On first layers that use the full 80 mm in Y, the first line drawn right after homing (the back wall, 0.3 mm from the home position) does not line up with the lines drawn later. The back wall ends up 1 to 2 mm inside the surface lines, and the printed depth measures about 79 mm against exactly 80 mm in X.
+
+The cause was not found. The order of moves matters: a layer printed without any long travel came out perfect at 80 x 80 mm, while OrcaSlicer's order (back wall first, then a long travel to the front right) did not. The presets keep the 80 x 80 mm bed because parts that need the last millimetre are rare. Details are in [INVESTIGATION.md](INVESTIGATION.md#the-y-mismatch-on-full-depth-first-layers).
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `profile/Toybox 0.4 nozzle.json` | Printer preset |
-| `profile/Toybox PLA.json` | Filament preset |
-| `profile/0.30mm Stock @Toybox.json` | Process preset |
-| `profile/Toybox-OrcaSlicer-profile.zip` | The three presets in one file for File > Import > Import Configs |
-| `build.py` | Generates the presets from OrcaSlicer's own templates |
-| `test_profile.py` | Checks the presets against OrcaSlicer's source |
-| `check_gcode.py` | Checks a sliced `.gcode` file for commands and moves the stock firmware can't take |
-| `test_check_gcode.py` | Tests for `check_gcode.py` |
-| `limit_test.py` | Generates the X/Y travel limit test job |
-| `test_limit_test.py` | Tests for `limit_test.py` |
-| `first_layer_test.py` | Generates a one-layer test job with a chosen size, position (`--offset`), wall count and direction, surface start corner, optional purge line and optional settling move. `--direction cw --infill-start back-right` prints without any long travel |
-| `test_first_layer_test.py` | Tests for `first_layer_test.py` |
-| `test-cube-20mm.stl` | 20 mm cube for the first slice and print |
-| `test-towers.stl` | Two 8 x 8 x 20 mm towers 30 mm apart, for checking retraction and stringing |
-| `test-first-layer-80x80.stl` | 80 x 80 x 0.3 mm slab covering the whole bed, for checking the first layer. Slice with skirt loops set to 0: the skirt would land outside the bed |
+| `profile/Toybox-OrcaSlicer-profile.zip` | The three presets in one file, for File > Import > Import Configs |
+| `profile/*.json` | The same three presets as single files |
+| `build.py` | Generates the presets and the zip from OrcaSlicer's own templates |
+| `test_profile.py` | Checks the presets against OrcaSlicer's source (key names, enum values, import rules) |
+| `check_gcode.py` | Checks a `.gcode` file for commands and moves the stock firmware cannot take |
+| `limit_test.py` | Generates a one-layer job with rulers that show how far X and Y really travel |
+| `first_layer_test.py` | Generates a one-layer job with a chosen size, position, wall count, wall direction and surface start corner |
+| `test_*.py` | Tests for the scripts above |
+| `test-cube-20mm.stl` | 20 mm cube for a first print |
+| `test-towers.stl` | Two 8 x 8 x 20 mm towers 30 mm apart, for retraction and stringing |
+| `test-first-layer-80x80.stl` | 80 x 80 x 0.3 mm slab for checking the first layer; slice with skirt loops 0 |
 
-## Slicing and checking
+The scripts need Python 3 and nothing else.
 
-1. Slice from the command line (verified with OrcaSlicer 2.5.2; the output is `sliced/plate_1.gcode`):
+## Tools
 
-   ```
-   /Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer \
-     --load-settings "profile/Toybox 0.4 nozzle.json;profile/0.30mm Stock @Toybox.json" \
-     --load-filaments "profile/Toybox PLA.json" --arrange 1 --slice 0 --outputdir sliced test-cube-20mm.stl
-   ```
+Check any sliced file before sending it; the result must be `clean`:
 
-   Alternatively import the zip in the GUI (File > Import > Import Configs) and export G-code from there.
-2. Check the output: `python3 check_gcode.py sliced/<file>.gcode`. It must report `clean`.
-3. Read the first 60 lines of the G-code by eye: one `G28`, `M109 S200`, the purge line, no `M190`.
-4. Run all tests. They need `pytest` and an OrcaSlicer source checkout (the installed app does not carry `PrintConfig.cpp` or readable vendor profiles):
+```
+python3 check_gcode.py FILE.gcode
+```
 
-   ```
-   ORCA_SRC=<checkout> PROFILE_DIR=profile uv run --no-project --with pytest python -m pytest
-   ```
+Slice from the command line (macOS path shown; the output is `sliced/plate_1.gcode`):
 
-5. Regenerate the presets and the zip after changing `build.py`: `python3 build.py <checkout>/resources profile`
+```
+/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer \
+  --load-settings "profile/Toybox 0.4 nozzle.json;profile/0.30mm Stock @Toybox.json" \
+  --load-filaments "profile/Toybox PLA.json" --arrange 1 --slice 0 --outputdir sliced test-cube-20mm.stl
+```
 
-## Settings and where they come from
+Generate the travel limit test and the first-layer test:
 
-| Setting | Value | Source |
-|---|---|---|
-| Build volume | 80 x 80 x 90 mm | Firmware config and Createbot Super Mini spec; X and Y travel to 80 mm confirmed by printing `sliced/limit-test-80x80.gcode`. Toybox community profiles use 70 in X, and the Creator Space preview draws a bed about 75 mm wide |
-| Nozzle / filament | 0.4 mm / 1.75 mm PLA | Stock slicer log, Createbot spec |
-| Heated bed | None, no auto-levelling | Firmware config, Createbot spec |
-| Hotend | 200 C | Temperature tower; the stock slicer log uses 210 C (firmware maximum 245 C) |
-| Flow ratio | 0.82 | Calibrated on full-bed first layers: 0.8 was slightly under-extruded, 1.0 made the nozzle scrape the surface |
-| Layer height | 0.3 mm; printer range 0.05-0.3 mm | Stock slicer log; Createbot spec for the minimum |
-| Walls / top / bottom | 3 / 3 / 3 | Stock slicer log |
-| Infill | 17% honeycomb | Stock slicer log |
-| Speeds | 60 infill, 40 inner wall, 24 outer wall, 25 solid infill, 60 travel (mm/s) | Stock slicer log |
-| First layer travel | 100% (60 mm/s) | Same as the other layers. 50% was tried while chasing the Y mismatch on full-depth first layers (see "Known limit") and was never shown to help |
-| Retraction | 4.5 mm at 40 mm/s | Captured stock job (`tb2.gcode`). The stock slicer log says 2 mm, which strung heavily on `test-towers.stl` |
-| Z-hop | 0.4 mm, normal lift, on every retracted travel | Added because the nozzle scraped printed surfaces on travel; the stock job has none. Not yet printed. Spiral and auto lift are off limits: they can emit `G2`/`G3` |
-| Cooling | Fan 100% from the first layer | Stock slicer log |
-| G-code flavour | Marlin (legacy), absolute E | A Cura Marlin-flavour job is known to run on the stock firmware |
+```
+python3 limit_test.py limit.gcode --max-x 80 --max-y 80
+python3 first_layer_test.py layer.gcode --size 70x70 --offset 10x10
+```
 
-## Firmware rules the profile follows
+`first_layer_test.py --help` lists the options. `--offset` is the position of the area's front left corner; without it the area is centred.
 
-The stock firmware is a Marlin/Repetier mix, so the profile never emits:
+## Changing the profile
 
-- `M201`, `M203`, `M204`, `M205` (`M205` dumps the EEPROM instead of setting jerk)
-- `M73` progress commands
-- `G2`/`G3` arcs
-- `G29` (enabled in firmware but reported as not working)
-- Bed heating commands, other than a single `M140 S0` at the start. The Orca GUI rejects a filament whose bed temperature is 0 ("cannot be printed directly on the surface of this plate"), so the filament preset carries a dummy 1 C and the start G-code sets `M140 S0` itself, which stops Orca from adding `M190 S1`
+Edit `build.py`, then regenerate the presets and run the tests. Both need an OrcaSlicer source checkout, because the installed app does not carry `PrintConfig.cpp` or readable templates.
 
-`check_gcode.py` enforces the same list.
+```
+python3 build.py <checkout>/resources profile
+ORCA_SRC=<checkout> PROFILE_DIR=profile python3 -m pytest
+```
 
-## Start and end G-code notes
-
-- Purge: the end G-code leaves the filament retracted by 4.5 mm and the nozzle oozes while heating, so the start G-code first feeds 4.5 mm, then draws a purge line out along Y = 3 and back along Y = 2 (10 mm of filament). The earlier single line with 5 mm barely primed and left skirts half empty.
-- End: `M104 S0`, `M84`, then `G28 X Y` as the last command, as in the captured stock job. `M84` as the last command made the next presliced job stall at "heating" (it had to be sent twice). Placed before the park it releases the Z motor, so the bed can be moved right after a job, and jobs run back to back (confirmed on 2026-11-29 with `sliced/test-m84-before-park.gcode`, printed twice in a row).
-
-## Open questions
-
-- The Toybox site's file-size limit. One reviewer had an import rejected as too large. The site accepted the hand-written limit test, previewed it as written and did not object to X = 80, which is outside the bed it draws.
-- Whether the printer homes on its own before a job. The start G-code homes with `G28` regardless.
-
-## Known limit: full-depth prints
-
-Investigated on 2026-11-29 and closed without a root cause. On first layers that use the full 80 mm in Y, the first line drawn right after homing (the back wall, 0.3 mm from the home position) does not line up with lines drawn later: the back border ends up 1 to 2 mm inside the surface lines and the depth measures about 79 mm against exactly 80 mm in X.
-
-- The order of moves matters: `first_layer_test.py --direction cw --infill-start back-right` (no long travel) printed a perfect 80 x 80 mm layer twice, while OrcaSlicer's order (back wall first, then a long travel to the front right) came out one line short at the back.
-- Holding the braided cable loom out of the way made the front border and the surface lines line up in one test, so the loom loading the Y axis is a candidate, not a confirmed cause.
-- 80 x 79 mm is the largest area that prints reliably, and anything smaller than 80 x 80 mm comes out fine. The presets keep the 80 x 80 mm bed, since parts that need the last millimetre in Y are rare; keep such a part to 79 mm in Y.
-- `first_layer_test.py` has `--offset` to place a smaller area anywhere on the bed and `--settle` (run Y 40 mm forward and back after homing) for anyone who picks this up again; the settle variant was never printed.
-
-## Sources
-
-- https://github.com/tuorum/Toybox-3D-Printer-Info (stock slicer log, firmware config, EEPROM dump, captured job)
-- https://github.com/ProtoModder/Project-I.M.P (Klipper/OctoPrint mods; its Orca G-code is not for stock firmware)
-- https://the3dprinterstore.com/products/createbot-supermini-3d-printer (base machine spec)
-- https://maketoys.zendesk.com/hc/en-us/articles/360035016312-What-file-formats-can-I-import-in-the-Creator-Space
+The tests need `pytest`; with `uv` it can be used without installing it: `uv run --no-project --with pytest python -m pytest`.
