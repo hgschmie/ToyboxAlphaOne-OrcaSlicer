@@ -1,0 +1,170 @@
+solid towers
+facet normal 0 0 0
+outer loop
+vertex 0 0 0
+vertex 0 8 0
+vertex 8 8 0
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 0 0
+vertex 8 8 0
+vertex 8 0 0
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 0 20
+vertex 8 0 20
+vertex 8 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 0 20
+vertex 8 8 20
+vertex 0 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 0 0
+vertex 8 0 0
+vertex 8 0 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 0 0
+vertex 8 0 20
+vertex 0 0 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 8 0
+vertex 0 8 20
+vertex 8 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 8 0
+vertex 8 8 20
+vertex 8 8 0
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 0 0
+vertex 0 0 20
+vertex 0 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 0 0 0
+vertex 0 8 20
+vertex 0 8 0
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 8 0 0
+vertex 8 8 0
+vertex 8 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 8 0 0
+vertex 8 8 20
+vertex 8 0 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 0 0
+vertex 30 8 0
+vertex 38 8 0
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 0 0
+vertex 38 8 0
+vertex 38 0 0
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 0 20
+vertex 38 0 20
+vertex 38 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 0 20
+vertex 38 8 20
+vertex 30 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 0 0
+vertex 38 0 0
+vertex 38 0 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 0 0
+vertex 38 0 20
+vertex 30 0 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 8 0
+vertex 30 8 20
+vertex 38 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 8 0
+vertex 38 8 20
+vertex 38 8 0
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 0 0
+vertex 30 0 20
+vertex 30 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 30 0 0
+vertex 30 8 20
+vertex 30 8 0
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 38 0 0
+vertex 38 8 0
+vertex 38 8 20
+endloop
+endfacet
+facet normal 0 0 0
+outer loop
+vertex 38 0 0
+vertex 38 8 20
+vertex 38 0 20
+endloop
+endfacet
+endsolid towers

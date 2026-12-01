@@ -1,0 +1,265 @@
+{
+    "type": "machine",
+    "name": "Toybox 0.4 nozzle",
+    "from": "User",
+    "default_nozzle_volume_type": [
+        "Standard"
+    ],
+    "extruder_type": [
+        "Direct Drive"
+    ],
+    "extruder_variant_list": [
+        "Direct Drive Standard,Direct Drive High Flow,Direct Drive Extra High Flow"
+    ],
+    "printer_extruder_id": [
+        "1",
+        "1",
+        "1"
+    ],
+    "printer_extruder_variant": [
+        "Direct Drive Standard",
+        "Direct Drive High Flow",
+        "Direct Drive Extra High Flow"
+    ],
+    "printer_technology": "FFF",
+    "deretraction_speed": [
+        "40",
+        "40",
+        "40"
+    ],
+    "extruder_colour": [
+        "#FCE94F"
+    ],
+    "extruder_offset": [
+        "0x0"
+    ],
+    "gcode_flavor": "marlin",
+    "machine_max_acceleration_e": [
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000"
+    ],
+    "machine_max_acceleration_extruding": [
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000"
+    ],
+    "machine_max_acceleration_retracting": [
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000"
+    ],
+    "machine_max_acceleration_x": [
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000"
+    ],
+    "machine_max_acceleration_y": [
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000"
+    ],
+    "machine_max_acceleration_z": [
+        "25",
+        "25",
+        "25",
+        "25",
+        "25",
+        "25"
+    ],
+    "machine_max_speed_e": [
+        "100",
+        "100",
+        "100",
+        "100",
+        "100",
+        "100"
+    ],
+    "machine_max_speed_x": [
+        "100",
+        "100",
+        "100",
+        "100",
+        "100",
+        "100"
+    ],
+    "machine_max_speed_y": [
+        "100",
+        "100",
+        "100",
+        "100",
+        "100",
+        "100"
+    ],
+    "machine_max_speed_z": [
+        "10",
+        "10",
+        "10",
+        "10",
+        "10",
+        "10"
+    ],
+    "machine_max_jerk_e": [
+        "5",
+        "5",
+        "5",
+        "5",
+        "5",
+        "5"
+    ],
+    "machine_max_jerk_x": [
+        "20",
+        "20",
+        "20",
+        "20",
+        "20",
+        "20"
+    ],
+    "machine_max_jerk_y": [
+        "20",
+        "20",
+        "20",
+        "20",
+        "20",
+        "20"
+    ],
+    "machine_max_jerk_z": [
+        "0.3",
+        "0.3",
+        "0.3",
+        "0.3",
+        "0.3",
+        "0.3"
+    ],
+    "machine_min_extruding_rate": [
+        "0"
+    ],
+    "machine_min_travel_rate": [
+        "0"
+    ],
+    "max_layer_height": [
+        "0.3"
+    ],
+    "min_layer_height": [
+        "0.05"
+    ],
+    "printable_height": "90",
+    "extruder_clearance_radius": "65",
+    "extruder_clearance_height_to_rod": "36",
+    "extruder_clearance_height_to_lid": "140",
+    "nozzle_diameter": [
+        "0.4"
+    ],
+    "printer_settings_id": "Toybox 0.4 nozzle",
+    "printer_variant": "0.4",
+    "retraction_minimum_travel": [
+        "2",
+        "2",
+        "2"
+    ],
+    "retract_before_wipe": [
+        "70%",
+        "70%",
+        "70%"
+    ],
+    "retract_when_changing_layer": [
+        "0",
+        "0",
+        "0"
+    ],
+    "retraction_length": [
+        "4.5",
+        "4.5",
+        "4.5"
+    ],
+    "retract_length_toolchange": [
+        "1",
+        "1",
+        "1"
+    ],
+    "z_hop": [
+        "0.4",
+        "0.4",
+        "0.4"
+    ],
+    "retract_restart_extra": [
+        "0",
+        "0",
+        "0"
+    ],
+    "retract_restart_extra_toolchange": [
+        "0",
+        "0",
+        "0"
+    ],
+    "retraction_speed": [
+        "40",
+        "40",
+        "40"
+    ],
+    "single_extruder_multi_material": "0",
+    "change_filament_gcode": "",
+    "wipe": [
+        "0",
+        "0",
+        "0"
+    ],
+    "default_print_profile": "0.30mm Stock @Toybox",
+    "machine_start_gcode": "; Toybox stock firmware start\nM140 S0 ; no heated bed; this line also stops Orca from adding its own M190\nM104 S[nozzle_temperature_initial_layer] ; start heating\nG90 ; absolute XYZ\nM82 ; absolute E\nM107 ; part fan off\nG28 ; home all axes\nG1 Z5 F600 ; lift off the bed while heating\nM109 S[nozzle_temperature_initial_layer] ; wait for hotend\nG92 E0\nG1 X5 Y3 F3000 ; go to purge line start\nG1 Z0.3 F600\nG1 E4.5 F2400 ; undo the retraction the previous job ended with\nG1 X75 Y3 E9.5 F900 ; purge line along the front edge\nG1 X75 Y2 E9.6 F900\nG1 X5 Y2 E14.5 F900 ; and back, to make up for ooze during heating\nG92 E0",
+    "machine_end_gcode": "; Toybox stock firmware end\nM107 ; part fan off\nG92 E0\nG1 E-4.5 F2400 ; retract\nG1 Z{min(max_layer_z + 5, printable_height)} F600 ; lift clear of the part\nM104 S0 ; hotend off\nM84 ; release all motors\nG28 X Y ; park, last command as in the stock jobs",
+    "layer_change_gcode": "",
+    "before_layer_change_gcode": "",
+    "machine_pause_gcode": "",
+    "inherits": "",
+    "printer_model": "Toybox",
+    "printable_area": [
+        "0x0",
+        "80x0",
+        "80x80",
+        "0x80"
+    ],
+    "version": "2.5.2.0",
+    "is_custom_defined": "0",
+    "default_filament_profile": [
+        "Toybox PLA"
+    ],
+    "bed_exclude_area": [
+        "0x0"
+    ],
+    "z_hop_types": [
+        "Normal Lift"
+    ],
+    "retract_lift_enforce": [
+        "All Surfaces"
+    ],
+    "use_relative_e_distances": "0",
+    "use_firmware_retraction": "0",
+    "emit_machine_limits_to_gcode": "0",
+    "disable_m73": "1",
+    "thumbnails": "",
+    "auxiliary_fan": "0",
+    "scan_first_layer": "0",
+    "machine_max_acceleration_travel": [
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000",
+        "1000"
+    ]
+}

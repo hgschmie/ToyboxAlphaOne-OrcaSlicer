@@ -1,0 +1,86 @@
+solid first_layer_80x80
+facet normal 0 0 -1
+outer loop
+vertex 0 0 0
+vertex 0 80 0
+vertex 80 0 0
+endloop
+endfacet
+facet normal 0 0 -1
+outer loop
+vertex 80 0 0
+vertex 0 80 0
+vertex 80 80 0
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 0 0 0.3
+vertex 80 0 0.3
+vertex 0 80 0.3
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 80 0 0.3
+vertex 80 80 0.3
+vertex 0 80 0.3
+endloop
+endfacet
+facet normal 0 -1 0
+outer loop
+vertex 0 0 0
+vertex 80 0 0
+vertex 0 0 0.3
+endloop
+endfacet
+facet normal 0 -1 0
+outer loop
+vertex 80 0 0
+vertex 80 0 0.3
+vertex 0 0 0.3
+endloop
+endfacet
+facet normal 0 1 0
+outer loop
+vertex 0 80 0
+vertex 0 80 0.3
+vertex 80 80 0
+endloop
+endfacet
+facet normal 0 1 0
+outer loop
+vertex 80 80 0
+vertex 0 80 0.3
+vertex 80 80 0.3
+endloop
+endfacet
+facet normal -1 0 0
+outer loop
+vertex 0 0 0
+vertex 0 0 0.3
+vertex 0 80 0
+endloop
+endfacet
+facet normal -1 0 0
+outer loop
+vertex 0 80 0
+vertex 0 0 0.3
+vertex 0 80 0.3
+endloop
+endfacet
+facet normal 1 0 0
+outer loop
+vertex 80 0 0
+vertex 80 80 0
+vertex 80 0 0.3
+endloop
+endfacet
+facet normal 1 0 0
+outer loop
+vertex 80 80 0
+vertex 80 80 0.3
+vertex 80 0 0.3
+endloop
+endfacet
+endsolid first_layer_80x80
