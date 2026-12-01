@@ -158,7 +158,7 @@ python3 limit_test.py limit.gcode --max-x 80 --max-y 80
 python3 first_layer_test.py layer.gcode --size 70x70 --offset 10x10
 ```
 
-`first_layer_test.py --help` lists the options. `--offset` is the position of the area's front left corner; without it the area is centred.
+The options of `first_layer_test.py` are described in [README-first_layer_test.md](README-first_layer_test.md).
 
 ## Changing the profile
 
